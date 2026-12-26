@@ -20,6 +20,7 @@ function validarPlano(dados) {
     if (!dados.nome) return 'Nome do plano e obrigatorio';
     if (!TIPOS_PLANO.includes(dados.tipo_plano)) return 'Tipo do plano invalido';
     if (!Number.isInteger(dados.qtd_alunas) || dados.qtd_alunas < 1) return 'Quantidade de alunos deve ser maior que zero';
+    if (dados.tipo_plano === 'INDIVIDUAL' && dados.qtd_alunas !== 1) return 'Plano individual deve ter exatamente um aluno';
     if (!Number.isInteger(dados.qtd_cursos) || dados.qtd_cursos < 1) return 'Quantidade de cursos deve ser maior que zero';
     if (!Number.isFinite(dados.valor_cartao_pix) || dados.valor_cartao_pix < 0) return 'Valor para cartao/pix invalido';
     if (!Number.isFinite(dados.valor_dinheiro) || dados.valor_dinheiro < 0) return 'Valor para dinheiro invalido';

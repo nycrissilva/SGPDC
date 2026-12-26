@@ -277,7 +277,7 @@ export default function FuncionariosPage() {
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Link href="/funcionarios/relatorios/turmas" className="rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20">
+            <Link href="/funcionarios/turmas-mensalidade" className="rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20">
               Relatório de turmas
             </Link>
             <Link href="/funcionarios/relatorios/presencas" className="rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20">

@@ -71,7 +71,7 @@ export default function PlanosMensalidadePage() {
   const buildPayload = () => ({
     nome: nomeAutomatico,
     tipo_plano: formData.tipo_plano,
-    qtd_alunas: Number(formData.qtd_alunas),
+    qtd_alunas: formData.tipo_plano === "INDIVIDUAL" ? 1 : Number(formData.qtd_alunas),
     qtd_cursos: Number(formData.qtd_cursos),
     valor_cartao_pix: Number(formData.valor_cartao_pix),
     valor_dinheiro: Number(formData.valor_dinheiro),
@@ -108,7 +108,7 @@ export default function PlanosMensalidadePage() {
     setFormData({
       nome: plano.nome,
       tipo_plano: plano.tipo_plano,
-      qtd_alunas: String(plano.qtd_alunas),
+      qtd_alunas: plano.tipo_plano === "INDIVIDUAL" ? "1" : String(plano.qtd_alunas),
       qtd_cursos: String(plano.qtd_cursos),
       valor_cartao_pix: String(plano.valor_cartao_pix),
       valor_dinheiro: String(plano.valor_dinheiro),
@@ -217,9 +217,9 @@ export default function PlanosMensalidadePage() {
             <h3 className="text-lg font-semibold text-[#1F2A5A]">{editingId ? "Editar Plano" : "Novo Plano"}</h3>
             <div className="grid gap-5 md:grid-cols-2">
               <FormInput label="Nome do plano *" value={nomeAutomatico} onChange={() => undefined} placeholder="Gerado automaticamente" readOnly />
-              <FormSelect label="Tipo do plano *" value={formData.tipo_plano} onChange={(value) => setFormData((prev) => ({ ...prev, tipo_plano: value as TipoPlano }))} options={[["INDIVIDUAL", "Individual"], ["FAMILIAR", "Familiar"]]} />
+              <FormSelect label="Tipo do plano *" value={formData.tipo_plano} onChange={(value) => setFormData((prev) => ({ ...prev, tipo_plano: value as TipoPlano, qtd_alunas: value === "INDIVIDUAL" ? "1" : prev.qtd_alunas }))} options={[["INDIVIDUAL", "Individual"], ["FAMILIAR", "Familiar"]]} />
               <FormSelect label="Status" value={formData.status} disabled={!editingId} onChange={(value) => setFormData((prev) => ({ ...prev, status: value as StatusPlano }))} options={[["ATIVO", "Ativo"], ["INATIVO", "Inativo"]]} />
-              <FormInput label="Quantidade de alunos *" type="number" min="1" step="1" value={formData.qtd_alunas} onChange={(value) => setFormData((prev) => ({ ...prev, qtd_alunas: value }))} />
+              <FormInput label="Quantidade de alunos *" type="number" min="1" max={formData.tipo_plano === "INDIVIDUAL" ? "1" : undefined} step="1" value={formData.qtd_alunas} disabled={formData.tipo_plano === "INDIVIDUAL"} onChange={(value) => setFormData((prev) => ({ ...prev, qtd_alunas: value }))} />
               <FormInput label="Quantidade de cursos *" type="number" min="1" step="1" value={formData.qtd_cursos} onChange={(value) => setFormData((prev) => ({ ...prev, qtd_cursos: value }))} />
               <FormInput label="Valor para cartao/pix *" type="number" min="0" step="0.01" value={formData.valor_cartao_pix} onChange={(value) => setFormData((prev) => ({ ...prev, valor_cartao_pix: value }))} placeholder="0.00" />
               <FormInput label="Valor para dinheiro *" type="number" min="0" step="0.01" value={formData.valor_dinheiro} onChange={(value) => setFormData((prev) => ({ ...prev, valor_dinheiro: value }))} placeholder="0.00" />
@@ -249,8 +249,10 @@ function FormInput({
   type = "text",
   min,
   step,
+  max,
   placeholder,
   readOnly,
+  disabled = false,
 }: {
   label: string;
   value: string;
@@ -258,8 +260,10 @@ function FormInput({
   type?: string;
   min?: string;
   step?: string;
+  max?: string;
   placeholder?: string;
   readOnly?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <div>
@@ -267,13 +271,15 @@ function FormInput({
       <input
         type={type}
         min={min}
+        max={max}
         step={step}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required
         placeholder={placeholder}
         readOnly={readOnly}
-        className="w-full rounded-3xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-sm outline-none transition focus:border-[#E61E4D] focus:ring-2 focus:ring-[#E61E4D]/20"
+        disabled={disabled}
+        className="w-full rounded-3xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-sm outline-none transition focus:border-[#E61E4D] focus:ring-2 focus:ring-[#E61E4D]/20 disabled:cursor-not-allowed disabled:opacity-70"
       />
     </div>
   );

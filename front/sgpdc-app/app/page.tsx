@@ -3,10 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PasswordField from "@/components/PasswordField";
 import { apiFetch, setAuthToken } from "@/lib/api";
 import logoPDC from "./logoPDC.jpg";
+
+function getAuthenticatedRoute(user: { firstAccess?: boolean; perfil?: string } | undefined) {
+  if (user?.firstAccess) return "/auth/change-password";
+  if (user?.perfil === "PROFESSOR") return "/professores";
+  if (user?.perfil === "FUNCIONARIO" || user?.perfil === "ADMIN") return "/funcionarios";
+  return null;
+}
 
 export default function Home() {
   const router = useRouter();
@@ -14,6 +21,48 @@ export default function Home() {
   const [senha, setSenha] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    async function checkSession() {
+      try {
+        const response = await apiFetch("/api/auth/me", { method: "GET" });
+        if (!active) return;
+
+        if (response.status === 401) {
+          setCheckingSession(false);
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(`Falha ao verificar sessão (${response.status})`);
+        }
+
+        const data = await response.json();
+        if (!active) return;
+
+        const destination = getAuthenticatedRoute(data?.user);
+        if (destination) {
+          router.replace(destination);
+          return;
+        }
+
+        setCheckingSession(false);
+      } catch {
+        if (active) {
+          setError("Não foi possível verificar sua sessão. Você pode fazer login.");
+          setCheckingSession(false);
+        }
+      }
+    }
+
+    void checkSession();
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -58,6 +107,14 @@ export default function Home() {
       setLoading(false);
     }
   };
+
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen bg-white text-[#2B2B2B] font-sans flex items-center justify-center">
+        <p className="text-lg font-semibold text-[#1F2A5A]">Verificando sessão...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white text-[#2B2B2B] font-sans flex items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
